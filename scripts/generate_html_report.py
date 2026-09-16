@@ -83,6 +83,38 @@ def extract_wau_by_region(ws):
     return data
 
 
+def extract_sponsorship_weekly(ws):
+    """후원 주간 결제 데이터 추출 (Date, Purchases, Sub Starts)"""
+    data = {"dates": [], "purchases": [], "sub_starts": []}
+    for row in ws.iter_rows(min_row=4, values_only=True):
+        if row[0] and row[1] is not None and row[2] is not None:
+            data["dates"].append(str(row[0]))
+            data["purchases"].append(row[1])
+            data["sub_starts"].append(row[2])
+    return data
+
+
+def extract_sponsorship_revenue(ws):
+    """월별 매출 데이터 추출 (Month, Revenue) + 부분 집계 노트"""
+    data = {"months": [], "values": [], "partial_note": ""}
+    for row in ws.iter_rows(min_row=4, values_only=True):
+        if row[0] and row[1] is not None and isinstance(row[1], (int, float)):
+            data["months"].append(str(row[0]))
+            data["values"].append(row[1])
+        elif row[0] and str(row[0]).startswith("Partial"):
+            data["partial_note"] = str(row[0])
+    return data
+
+
+def extract_sponsorship_summary(ws):
+    """후원 요약 추출 (Metric, Value 키-값)"""
+    data = {}
+    for row in ws.iter_rows(min_row=4, values_only=True):
+        if row[0] is not None and row[1] is not None:
+            data[str(row[0])] = row[1]
+    return data
+
+
 def extract_all_data(excel_path):
     """모든 시트에서 데이터 추출"""
     wb = load_workbook(excel_path, data_only=True)
@@ -93,7 +125,10 @@ def extract_all_data(excel_path):
         "wau": None,
         "wau_by_region": None,
         "nau": None,
-        "retention": None
+        "retention": None,
+        "sponsorship_weekly": None,
+        "sponsorship_revenue": None,
+        "sponsorship_summary": None
     }
 
     if "WAU" in wb.sheetnames:
@@ -107,6 +142,15 @@ def extract_all_data(excel_path):
 
     if "Weekly Retention" in wb.sheetnames:
         data["retention"] = extract_retention(wb["Weekly Retention"], exclude_last=False)
+
+    if "Sponsorship Weekly" in wb.sheetnames:
+        data["sponsorship_weekly"] = extract_sponsorship_weekly(wb["Sponsorship Weekly"])
+
+    if "Sponsorship Revenue" in wb.sheetnames:
+        data["sponsorship_revenue"] = extract_sponsorship_revenue(wb["Sponsorship Revenue"])
+
+    if "Sponsorship Summary" in wb.sheetnames:
+        data["sponsorship_summary"] = extract_sponsorship_summary(wb["Sponsorship Summary"])
 
     return data
 
@@ -131,10 +175,12 @@ def generate_html(data, insights=None, title=None):
             "wau_region": "<!-- WAU_REGION_INSIGHT -->",
             "nau": "<!-- NAU_INSIGHT -->",
             "retention": "<!-- RETENTION_INSIGHT -->",
-            "retention_over_time": "<!-- RETENTION_OVER_TIME_INSIGHT -->"
+            "retention_over_time": "<!-- RETENTION_OVER_TIME_INSIGHT -->",
+            "sponsorship": "<!-- SPONSORSHIP_INSIGHT -->"
         }
-    # 하위 호환: wau_region 키 누락 시 placeholder
+    # 하위 호환: 키 누락 시 placeholder
     insights.setdefault("wau_region", "<!-- WAU_REGION_INSIGHT -->")
+    insights.setdefault("sponsorship", "<!-- SPONSORSHIP_INSIGHT -->")
 
     # WAU/NAU 차트 데이터 - 날짜 포맷 간소화
     wau_labels_short = []
@@ -338,6 +384,56 @@ def generate_html(data, insights=None, title=None):
                 else:
                     retention_table += f"<td>{cell}</td>"
             retention_table += "</tr>\n"
+
+    # 후원 섹션 데이터
+    sp_weekly = data.get("sponsorship_weekly")
+    sp_revenue = data.get("sponsorship_revenue")
+    sp_summary = data.get("sponsorship_summary") or {}
+
+    sp_labels_short = []
+    if sp_weekly:
+        for d in sp_weekly["dates"]:
+            try:
+                dt = datetime.strptime(d, "%Y-%m-%d")
+                sp_labels_short.append(dt.strftime("%b %d"))
+            except Exception:
+                sp_labels_short.append(d)
+    sp_labels = json.dumps(sp_labels_short)
+    sp_purchases = json.dumps(sp_weekly["purchases"]) if sp_weekly else "[]"
+    sp_sub_starts = json.dumps(sp_weekly["sub_starts"]) if sp_weekly else "[]"
+
+    rev_labels_short = []
+    if sp_revenue:
+        for m in sp_revenue["months"]:
+            # "2026-04" -> "4월"
+            try:
+                rev_labels_short.append(f"{int(m.split('-')[1])}월")
+            except Exception:
+                rev_labels_short.append(m)
+    rev_labels = json.dumps(rev_labels_short)
+    rev_values = json.dumps(sp_revenue["values"]) if sp_revenue else "[]"
+    rev_partial_note = sp_revenue["partial_note"].replace("Partial last month:", "마지막 달은 부분 집계:") if sp_revenue and sp_revenue.get("partial_note") else ""
+
+    sp_mrr = sp_summary.get("MRR (KRW)", 0) or 0
+    sp_active_subs = sp_summary.get("Active Subscriptions", 0) or 0
+    sp_rev_28d = sp_summary.get("Revenue Last 28d (KRW)", 0) or 0
+
+    if sp_weekly and len(sp_weekly["purchases"]) >= 2:
+        sp_latest_purchases = sp_weekly["purchases"][-1]
+        sp_prev_purchases = sp_weekly["purchases"][-2]
+        sp_latest_sub_starts = sp_weekly["sub_starts"][-1]
+    else:
+        sp_latest_purchases = sp_prev_purchases = sp_latest_sub_starts = 0
+
+    # 후원 원본 데이터 테이블
+    sp_table_rows = ""
+    if sp_weekly:
+        for date, p, s in zip(sp_weekly["dates"], sp_weekly["purchases"], sp_weekly["sub_starts"]):
+            sp_table_rows += f"<tr><td>{date}</td><td>{p:,}</td><td>{s:,}</td></tr>\n"
+    rev_table_rows = ""
+    if sp_revenue:
+        for m, v in zip(sp_revenue["months"], sp_revenue["values"]):
+            rev_table_rows += f"<tr><td>{m}</td><td>₩{round(v):,}</td></tr>\n"
 
     # 날짜 포맷팅
     # 날짜를 한국어 형식으로 변환 (2026-01-13 -> 2026년 1월 13일 작성)
@@ -1011,6 +1107,57 @@ def generate_html(data, insights=None, title=None):
             </div>
         </div>
 
+        <!-- 후원 섹션 -->
+        <div class="section">
+            <h2>후원 (Sponsorship)</h2>
+            <div class="region-stats">
+                <div class="region-stat-card">
+                    <div class="region-label">MRR (정기후원)</div>
+                    <div class="region-value">₩{sp_mrr:,.0f}</div>
+                    <div class="region-change">활성 정기후원 {sp_active_subs}건</div>
+                </div>
+                <div class="region-stat-card">
+                    <div class="region-label">최근 28일 매출</div>
+                    <div class="region-value">₩{sp_rev_28d:,.0f}</div>
+                    <div class="region-change">RevenueCat 기준 (gross)</div>
+                </div>
+                <div class="region-stat-card">
+                    <div class="region-label">최신 주 결제</div>
+                    <div class="region-value">{sp_latest_purchases}<span class="region-unit">건</span></div>
+                    <div class="region-change {"positive" if sp_latest_purchases >= sp_prev_purchases else "negative"}">전주 {sp_prev_purchases}건 · 정기 시작 {sp_latest_sub_starts}건</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="sponsorshipWeeklyChart"></canvas>
+            </div>
+            <div class="chart-container" style="margin-top: 24px;">
+                <canvas id="sponsorshipRevenueChart"></canvas>
+            </div>
+            <p style="font-size: 12.5px; color: #6b6b6b; margin: 10px 4px 0;">
+                ※ 주간 결제 건수는 Amplitude 이벤트(일시+정기 결제 완료 / 정기후원 시작), 월별 매출은 RevenueCat(KRW, gross) 기준.
+                {rev_partial_note}
+            </p>
+            <div class="insight-box">
+                <h3>후원 분석</h3>
+                <div id="sponsorship-insight">{insights["sponsorship"]}</div>
+            </div>
+            <button class="collapsible" onclick="toggleCollapsible(this)">원본 데이터 보기</button>
+            <div class="collapsible-content">
+                <div class="data-table">
+                    <table>
+                        <thead><tr><th>주 시작일</th><th>결제 건수</th><th>정기 시작</th></tr></thead>
+                        <tbody>{sp_table_rows}</tbody>
+                    </table>
+                </div>
+                <div class="data-table" style="margin-top: 16px;">
+                    <table>
+                        <thead><tr><th>월</th><th>매출 (KRW)</th></tr></thead>
+                        <tbody>{rev_table_rows}</tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <footer>
             <p><span class="logo">Biblessia Analytics</span> 제작</p>
         </footer>
@@ -1457,6 +1604,122 @@ def generate_html(data, insights=None, title=None):
                             color: '#a0a0a0',
                             callback: function(value) {{
                                 return value + '%';
+                            }}
+                        }}
+                    }}
+                }}
+            }}
+        }});
+
+        // 후원: 주간 결제 건수 (막대 = 전체 결제, 선 = 정기 시작)
+        new Chart(document.getElementById('sponsorshipWeeklyChart'), {{
+            type: 'bar',
+            data: {{
+                labels: {sp_labels},
+                datasets: [{{
+                    label: '결제 건수 (일시+정기)',
+                    data: {sp_purchases},
+                    backgroundColor: 'rgba(0, 212, 170, 0.35)',
+                    borderColor: '#00d4aa',
+                    borderWidth: 1,
+                    borderRadius: 3,
+                    order: 2
+                }}, {{
+                    label: '정기후원 시작',
+                    data: {sp_sub_starts},
+                    type: 'line',
+                    borderColor: '#ffffff',
+                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#0a0a0a',
+                    pointBorderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    order: 1
+                }}]
+            }},
+            options: {{
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {{ intersect: false, mode: 'index' }},
+                plugins: {{
+                    legend: {{
+                        display: true,
+                        position: 'top',
+                        labels: {{ color: '#a0a0a0', usePointStyle: true, pointStyle: 'circle', padding: 20 }}
+                    }},
+                    tooltip: {{
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#ffffff',
+                        bodyColor: '#a0a0a0',
+                        borderColor: '#333333',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12
+                    }}
+                }},
+                scales: {{
+                    x: {{
+                        grid: {{ color: '#1a1a1a' }},
+                        ticks: {{ maxRotation: 45, font: {{ size: 11 }} }}
+                    }},
+                    y: {{
+                        beginAtZero: true,
+                        grid: {{ color: '#1a1a1a' }},
+                        ticks: {{ font: {{ size: 11 }} }}
+                    }}
+                }}
+            }}
+        }});
+
+        // 후원: 월별 매출 (RevenueCat, KRW)
+        new Chart(document.getElementById('sponsorshipRevenueChart'), {{
+            type: 'bar',
+            data: {{
+                labels: {rev_labels},
+                datasets: [{{
+                    label: '월 매출 (KRW)',
+                    data: {rev_values},
+                    backgroundColor: 'rgba(0, 212, 170, 0.35)',
+                    borderColor: '#00d4aa',
+                    borderWidth: 1,
+                    borderRadius: 3
+                }}]
+            }},
+            options: {{
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {{
+                    legend: {{ display: false }},
+                    tooltip: {{
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#ffffff',
+                        bodyColor: '#a0a0a0',
+                        borderColor: '#333333',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12,
+                        callbacks: {{
+                            label: function(ctx) {{
+                                return '₩' + Math.round(ctx.parsed.y).toLocaleString();
+                            }}
+                        }}
+                    }}
+                }},
+                scales: {{
+                    x: {{
+                        grid: {{ color: '#1a1a1a' }},
+                        ticks: {{ font: {{ size: 11 }} }}
+                    }},
+                    y: {{
+                        beginAtZero: true,
+                        grid: {{ color: '#1a1a1a' }},
+                        ticks: {{
+                            font: {{ size: 11 }},
+                            callback: function(value) {{
+                                return (value / 10000).toLocaleString() + '만';
                             }}
                         }}
                     }}

@@ -10,46 +10,71 @@ from datetime import datetime
 # 내보내기 폴더 설정
 EXPORT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "reports")
 
-# 데이터 정의 (Amplitude에서 가져온 데이터 - 2026-08-27 업데이트, 글로벌 기준 / 마지막 미완성주(08-24) 제외)
+# 데이터 정의 (Amplitude에서 가져온 데이터 - 2026-09-14 업데이트, 글로벌 기준 / 마지막 미완성주(09-14) 제외)
 WAU_DATA = {
-    "dates": ["2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18","2026-05-25","2026-06-01","2026-06-08","2026-06-15","2026-06-22","2026-06-29","2026-07-06","2026-07-13","2026-07-20","2026-07-27","2026-08-03","2026-08-10","2026-08-17"],
-    "values": [2984,2945,2998,3046,2992,3145,3036,3035,3091,3101,3065,3086,3144,3579,3618,3623,3779,3947,3740,3649,3576,3677,3858,3918]
+    "dates": ["2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18","2026-05-25","2026-06-01","2026-06-08","2026-06-15","2026-06-22","2026-06-29","2026-07-06","2026-07-13","2026-07-20","2026-07-27","2026-08-03","2026-08-10","2026-08-17","2026-08-24","2026-08-31","2026-09-07"],
+    "values": [2985,2945,2998,3046,2992,3146,3038,3036,3092,3101,3067,3087,3147,3582,3619,3625,3782,3952,3742,3651,3585,3685,3872,3939,3986,4407,4217]
 }
 
 # WAU 지역별 분석 (한국 vs 한국 외) - 한국: country is South Korea / 한국 외: country is not South Korea
 WAU_BY_REGION_DATA = {
-    "dates": ["2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18","2026-05-25","2026-06-01","2026-06-08","2026-06-15","2026-06-22","2026-06-29","2026-07-06","2026-07-13","2026-07-20","2026-07-27","2026-08-03","2026-08-10","2026-08-17"],
-    "korea": [2923,2890,2926,2981,2927,3077,2979,2975,2996,2989,2956,2970,3030,3446,3485,3473,3633,3785,3575,3469,3405,3504,3680,3749],
-    "non_korea": [76,86,96,89,88,93,84,91,121,138,131,144,134,154,154,195,196,204,214,222,218,233,230,218]
+    "dates": ["2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18","2026-05-25","2026-06-01","2026-06-08","2026-06-15","2026-06-22","2026-06-29","2026-07-06","2026-07-13","2026-07-20","2026-07-27","2026-08-03","2026-08-10","2026-08-17","2026-08-24","2026-08-31","2026-09-07"],
+    "korea": [2924,2890,2926,2981,2927,3078,2981,2976,2997,2989,2958,2971,3033,3449,3486,3475,3635,3790,3577,3472,3414,3512,3694,3769,3845,4240,4045],
+    "non_korea": [76,86,96,89,88,93,84,91,121,138,131,144,134,154,154,195,197,204,214,222,218,233,230,219,190,191,209]
 }
 
 NAU_DATA = {
-    "dates": ["2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18","2026-05-25","2026-06-01","2026-06-08","2026-06-15","2026-06-22","2026-06-29","2026-07-06","2026-07-13","2026-07-20","2026-07-27","2026-08-03","2026-08-10","2026-08-17"],
-    "values": [508,361,316,329,359,272,236,313,248,289,224,279,278,612,511,433,515,397,349,255,304,299,362,410]
+    "dates": ["2026-03-09","2026-03-16","2026-03-23","2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18","2026-05-25","2026-06-01","2026-06-08","2026-06-15","2026-06-22","2026-06-29","2026-07-06","2026-07-13","2026-07-20","2026-07-27","2026-08-03","2026-08-10","2026-08-17","2026-08-24","2026-08-31","2026-09-07"],
+    "values": [508,361,316,329,359,272,236,312,248,289,224,279,278,612,511,433,515,397,349,254,304,298,362,409,327,441,453]
 }
 
-# 리텐션: N-Day 방식, Last 16 Weeks / 글로벌. 최신 미완성 코호트(Aug 24)는 extract 단계에서 자동 제외됨.
+# 리텐션: N-Day 방식, Last 16 Weeks / 글로벌. 최신 미완성 코호트(Sep 14)는 최신 주 시작 직후라 Week 0만 존재.
 RETENTION_DATA = [
     ["Segment", "Start Date", "Users", "Week 0", "Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6", "Week 7", "Week 8", "Week 9", "Week 10", "Week 11", "Week 12", "Week 13", "Week 14", "Week 15", "Week 16"],
-    ["Global", "Overall", "Retained", 5572, 2620, 2133, 1876, 1574, 1386, 1168, 946, 791, 594, 379, 312, 225, 152, 81, 55, 16],
-    ["Global", "Overall", "Retained %", "100.0%", "50.88%", "43.97%", "41.1%", "36.72%", "34.75%", "32.29%", "30.44%", "30.21%", "27.12%", "25.25%", "26.24%", "25.28%", "22.13%", "20.1%", "22.18%", "6.45%"],
-    ["Global", "Aug 24, 2026", 152, 152],
-    ["Global", "Aug 17, 2026", 410, 410, 69],
-    ["Global", "Aug 10, 2026", 362, 362, 144, 50],
-    ["Global", "Aug 03, 2026", 299, 299, 133, 111, 42],
-    ["Global", "Jul 27, 2026", 304, 304, 138, 133, 115, 39],
-    ["Global", "Jul 20, 2026", 255, 255, 124, 101, 97, 86, 37],
-    ["Global", "Jul 13, 2026", 349, 349, 181, 143, 118, 106, 101, 45],
-    ["Global", "Jul 06, 2026", 397, 397, 221, 180, 172, 157, 145, 130, 49],
-    ["Global", "Jun 29, 2026", 515, 515, 264, 214, 197, 180, 178, 166, 144, 48],
-    ["Global", "Jun 22, 2026", 433, 433, 237, 187, 183, 155, 153, 145, 133, 112, 34],
-    ["Global", "Jun 15, 2026", 511, 511, 266, 242, 237, 206, 189, 184, 177, 170, 163, 57],
-    ["Global", "Jun 08, 2026", 612, 612, 271, 275, 246, 213, 182, 174, 166, 168, 149, 134, 20],
-    ["Global", "Jun 01, 2026", 278, 278, 159, 127, 123, 114, 110, 93, 77, 88, 81, 79, 74, 33],
-    ["Global", "May 25, 2026", 279, 279, 161, 133, 121, 108, 95, 89, 84, 79, 78, 69, 73, 69, 25],
-    ["Global", "May 18, 2026", 224, 224, 128, 106, 103, 94, 89, 76, 76, 76, 68, 68, 73, 67, 58, 26],
-    ["Global", "May 11, 2026", 289, 289, 138, 129, 122, 102, 98, 91, 79, 79, 76, 65, 60, 60, 58, 50, 23],
-    ["Global", "May 04, 2026", 248, 248, 125, 108, 94, 80, 85, 81, 80, 81, 64, 58, 64, 65, 57, 50, 55, 16],
+    ["Global", "Overall", "Retained", 5865, 2727, 2221, 1869, 1542, 1365, 1179, 1025, 909, 783, 600, 479, 339, 160, 75, 46, 3],
+    ["Global", "Overall", "Retained %", "100.0%", "50.57%", "43.87%", "40.13%", "36.0%", "34.28%", "32.11%", "29.95%", "29.29%", "29.0%", "27.15%", "27.53%", "26.53%", "26.27%", "24.12%", "16.49%", "1.08%"],
+    ["Global", "Sep 14, 2026", 17, 17],
+    ["Global", "Sep 07, 2026", 453, 453, 14],
+    ["Global", "Aug 31, 2026", 441, 441, 181, 14],
+    ["Global", "Aug 24, 2026", 327, 327, 165, 121, 6],
+    ["Global", "Aug 17, 2026", 409, 409, 225, 186, 126, 8],
+    ["Global", "Aug 10, 2026", 362, 362, 148, 149, 130, 85, 7],
+    ["Global", "Aug 03, 2026", 298, 298, 134, 112, 102, 88, 60, 0],
+    ["Global", "Jul 27, 2026", 304, 304, 138, 133, 117, 105, 107, 63, 2],
+    ["Global", "Jul 20, 2026", 254, 254, 124, 101, 97, 88, 88, 80, 57, 4],
+    ["Global", "Jul 13, 2026", 349, 349, 181, 144, 118, 106, 104, 100, 94, 69, 8],
+    ["Global", "Jul 06, 2026", 397, 397, 221, 180, 172, 157, 147, 134, 128, 123, 84, 2],
+    ["Global", "Jun 29, 2026", 515, 515, 264, 214, 197, 180, 178, 167, 151, 143, 146, 85, 9],
+    ["Global", "Jun 22, 2026", 433, 433, 237, 187, 183, 155, 153, 146, 134, 118, 135, 109, 82, 3],
+    ["Global", "Jun 15, 2026", 511, 511, 266, 242, 237, 206, 189, 184, 177, 170, 169, 172, 152, 119, 12],
+    ["Global", "Jun 08, 2026", 612, 612, 272, 275, 247, 213, 182, 175, 166, 168, 151, 148, 167, 148, 107, 2],
+    ["Global", "Jun 01, 2026", 278, 278, 159, 127, 124, 114, 110, 93, 77, 88, 82, 79, 75, 85, 65, 54, 4],
+    ["Global", "May 25, 2026", 279, 279, 161, 133, 121, 108, 95, 89, 84, 79, 78, 69, 74, 71, 82, 65, 46, 3],
+]
+
+# 후원 (Sponsorship) — Amplitude 결제 이벤트, 주간 (2026-09-14 업데이트 / 마지막 미완성주(09-14) 제외)
+# purchases  = "Action - Sponsorship Purchase" 이벤트 총수 (일시+정기 결제 완료)
+# sub_starts = "Action - Subscription Start" 이벤트 총수 (정기후원 시작 — 정기 상품은 2026-08-01 개통)
+SPONSORSHIP_WEEKLY_DATA = {
+    "dates": ["2026-03-30","2026-04-06","2026-04-13","2026-04-20","2026-04-27","2026-05-04","2026-05-11","2026-05-18","2026-05-25","2026-06-01","2026-06-08","2026-06-15","2026-06-22","2026-06-29","2026-07-06","2026-07-13","2026-07-20","2026-07-27","2026-08-03","2026-08-10","2026-08-17","2026-08-24","2026-08-31","2026-09-07"],
+    "purchases": [36,55,21,19,15,13,9,9,5,3,14,13,8,13,18,15,7,10,6,21,8,16,13,22],
+    "sub_starts": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,4,4,7,2,8]
+}
+
+# 월별 총매출 (RevenueCat, KRW, gross revenue — 2026-09-14 업데이트)
+# 4월은 런칭월 스파이크. 마지막 달은 부분 집계(해당 월 1일~어제).
+SPONSORSHIP_REVENUE_DATA = {
+    "months": ["2026-04","2026-05","2026-06","2026-07","2026-08","2026-09"],
+    "values": [2349349,544076,668686,647396,696805,443045],
+    "partial_last": "2026-09-01 ~ 2026-09-13"
+}
+
+# 후원 요약 (RevenueCat 대시보드 기준, 2026-09-14)
+SPONSORSHIP_SUMMARY_DATA = [
+    ["Active Subscriptions", 31],
+    ["MRR (KRW)", 304966],
+    ["Revenue Last 28d (KRW)", 741520],
+    ["As of", "2026-09-14"],
 ]
 
 # 스타일 정의
@@ -85,6 +110,14 @@ def create_workbook():
     # Retention 시트
     ws_retention = wb.create_sheet("Weekly Retention")
     create_retention_sheet(ws_retention, RETENTION_DATA)
+
+    # 후원 시트 3종
+    ws_sp_weekly = wb.create_sheet("Sponsorship Weekly")
+    create_sponsorship_weekly_sheet(ws_sp_weekly, SPONSORSHIP_WEEKLY_DATA)
+    ws_sp_rev = wb.create_sheet("Sponsorship Revenue")
+    create_sponsorship_revenue_sheet(ws_sp_rev, SPONSORSHIP_REVENUE_DATA)
+    ws_sp_sum = wb.create_sheet("Sponsorship Summary")
+    create_sponsorship_summary_sheet(ws_sp_sum, SPONSORSHIP_SUMMARY_DATA)
 
     return wb
 
@@ -128,7 +161,7 @@ def create_summary_sheet(ws):
 
     # Week 1 Retention
     ws.cell(row=7, column=1, value="Week 1 Retention").border = BORDER
-    ws.cell(row=7, column=2, value="50.88%").border = BORDER
+    ws.cell(row=7, column=2, value="50.57%").border = BORDER
     ws.cell(row=7, column=3, value="-").border = BORDER
     ws.cell(row=7, column=4, value="-").border = BORDER
 
@@ -231,6 +264,74 @@ def create_retention_sheet(ws, data):
     ws.column_dimensions['C'].width = 10
     for i in range(4, 21):
         ws.column_dimensions[get_column_letter(i)].width = 10
+
+def create_sponsorship_weekly_sheet(ws, data):
+    """후원 주간 결제 시트 (Amplitude 이벤트)"""
+    ws['A1'] = "Sponsorship Weekly (Amplitude)"
+    ws['A1'].font = Font(bold=True, size=14)
+    ws.merge_cells('A1:C1')
+
+    headers = ["Date", "Purchases", "Sub Starts"]
+    for col, header in enumerate(headers, 1):
+        cell = ws.cell(row=3, column=col, value=header)
+        cell.fill = HEADER_FILL
+        cell.font = HEADER_FONT
+        cell.border = BORDER
+        cell.alignment = Alignment(horizontal='center')
+
+    for row, (date, p, s) in enumerate(zip(data["dates"], data["purchases"], data["sub_starts"]), 4):
+        ws.cell(row=row, column=1, value=date).border = BORDER
+        ws.cell(row=row, column=2, value=p).border = BORDER
+        ws.cell(row=row, column=3, value=s).border = BORDER
+
+    for col, width in [('A', 15), ('B', 12), ('C', 12)]:
+        ws.column_dimensions[col].width = width
+
+def create_sponsorship_revenue_sheet(ws, data):
+    """월별 총매출 시트 (RevenueCat, KRW)"""
+    ws['A1'] = "Monthly Revenue (RevenueCat, KRW)"
+    ws['A1'].font = Font(bold=True, size=14)
+    ws.merge_cells('A1:B1')
+
+    headers = ["Month", "Revenue"]
+    for col, header in enumerate(headers, 1):
+        cell = ws.cell(row=3, column=col, value=header)
+        cell.fill = HEADER_FILL
+        cell.font = HEADER_FONT
+        cell.border = BORDER
+        cell.alignment = Alignment(horizontal='center')
+
+    for row, (month, value) in enumerate(zip(data["months"], data["values"]), 4):
+        ws.cell(row=row, column=1, value=month).border = BORDER
+        ws.cell(row=row, column=2, value=value).border = BORDER
+
+    note_row = 4 + len(data["months"]) + 1
+    ws.cell(row=note_row, column=1, value=f"Partial last month: {data['partial_last']}")
+    ws.cell(row=note_row, column=1).font = Font(italic=True, color="666666")
+
+    for col, width in [('A', 12), ('B', 14)]:
+        ws.column_dimensions[col].width = width
+
+def create_sponsorship_summary_sheet(ws, data):
+    """후원 요약 시트 (RevenueCat 대시보드 값)"""
+    ws['A1'] = "Sponsorship Summary (RevenueCat)"
+    ws['A1'].font = Font(bold=True, size=14)
+    ws.merge_cells('A1:B1')
+
+    headers = ["Metric", "Value"]
+    for col, header in enumerate(headers, 1):
+        cell = ws.cell(row=3, column=col, value=header)
+        cell.fill = HEADER_FILL
+        cell.font = HEADER_FONT
+        cell.border = BORDER
+        cell.alignment = Alignment(horizontal='center')
+
+    for row, (metric, value) in enumerate(data, 4):
+        ws.cell(row=row, column=1, value=metric).border = BORDER
+        ws.cell(row=row, column=2, value=value).border = BORDER
+
+    ws.column_dimensions['A'].width = 26
+    ws.column_dimensions['B'].width = 16
 
 def main():
     wb = create_workbook()

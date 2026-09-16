@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9월 보고서 - 2026년 9월 14일 작성</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-tertiary: #1a1a1a;
+            --bg-card: #141414;
+            --border-subtle: #222222;
+            --border-light: #333333;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666666;
+            --accent-primary: #00d4aa;
+            --accent-secondary: #00b894;
+            --accent-glow: rgba(0, 212, 170, 0.15);
+            --positive: #00d4aa;
+            --negative: #ff6b6b;
+            --chart-wau: #ffffff;
+            --chart-nau: #00d4aa;
+            --chart-retention: #a0a0a0;
+            --chart-cohort: #00d4aa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+        }
+
+        /* Subtle noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 80px 40px;
+            margin-bottom: 60px;
+            position: relative;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, transparent, var(--accent-primary));
+        }
+
+        .report-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--accent-primary);
+            margin-bottom: 24px;
+            display: inline-block;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header .meta {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        header .meta span {
+            margin: 0 12px;
+            opacity: 0.5;
+        }
+
+        /* Sections */
+        .section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-light), transparent);
+        }
+
+        .section h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section h2::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--accent-primary);
+            border-radius: 2px;
+        }
+
+        /* Summary Grid */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 28px;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .metric-card:hover {
+            border-color: var(--border-light);
+            transform: translateY(-2px);
+        }
+
+        .metric-card .value {
+            font-size: 2.75rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        .metric-card .label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .metric-card .change {
+            font-size: 0.875rem;
+            font-weight: 500;
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .change.positive {
+            color: var(--positive);
+            background: rgba(0, 212, 170, 0.1);
+        }
+
+        .change.negative {
+            color: var(--negative);
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        .change.neutral {
+            color: var(--text-secondary);
+            background: var(--bg-secondary);
+        }
+
+        /* Insight Box */
+        .insight-box {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--accent-primary);
+            border-radius: 12px;
+            padding: 28px;
+            margin: 32px 0;
+            position: relative;
+            box-shadow: 0 0 40px var(--accent-glow);
+        }
+
+        .insight-box::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 20%;
+            right: 20%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+        }
+
+        .insight-box h3 {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent-primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .insight-box h3::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--accent-primary);
+        }
+
+        .insight-box p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+
+        .insight-box strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .insight-box ul {
+            margin: 12px 0 12px 20px;
+            color: var(--text-secondary);
+        }
+
+        .insight-box li {
+            margin-bottom: 8px;
+            line-height: 1.7;
+        }
+
+        .insight-box li strong {
+            color: var(--accent-primary);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 380px;
+            margin: 24px 0;
+            padding: 20px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+        }
+
+        /* Region Stats (Korea vs Non-Korea) */
+        .region-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 768px) {
+            .region-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .region-stat-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .region-stat-card .region-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .region-stat-card .region-value {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+            letter-spacing: -0.03em;
+        }
+
+        .region-stat-card .region-unit {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-left: 4px;
+        }
+
+        .region-stat-card .region-change {
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .region-stat-card .region-change.positive { color: var(--positive); }
+        .region-stat-card .region-change.negative { color: var(--negative); }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        th {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            background: var(--bg-secondary);
+        }
+
+        td {
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        tr:hover td {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .retention-cell {
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .data-table {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+        }
+
+        .data-table::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .data-table::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        .data-table::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 3px;
+        }
+
+        /* Collapsible */
+        .collapsible {
+            cursor: pointer;
+            padding: 14px 20px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            width: 100%;
+            text-align: left;
+            font-family: 'Pretendard', sans-serif;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: 24px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .collapsible::before {
+            content: '+';
+            font-size: 1.1rem;
+            color: var(--accent-primary);
+            font-weight: 300;
+            transition: transform 0.2s ease;
+        }
+
+        .collapsible:hover {
+            background: var(--bg-secondary);
+            border-color: var(--border-light);
+            color: var(--text-primary);
+        }
+
+        .collapsible-content {
+            display: none;
+            padding-top: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .collapsible-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 60px 40px;
+            border-top: 1px solid var(--border-subtle);
+            margin-top: 40px;
+        }
+
+        footer p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            letter-spacing: 0.02em;
+        }
+
+        footer .logo {
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        /* Animations */
+        .section {
+            animation: slideUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .section:nth-child(1) { animation-delay: 0.1s; }
+        .section:nth-child(2) { animation-delay: 0.2s; }
+        .section:nth-child(3) { animation-delay: 0.3s; }
+        .section:nth-child(4) { animation-delay: 0.4s; }
+        .section:nth-child(5) { animation-delay: 0.5s; }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="report-label">비블레시아 월간 보고서</div>
+            <h1>9월 보고서</h1>
+            <p class="meta">2026년 9월 14일 작성</p>
+        </header>
+
+        <!-- 핵심 요약 -->
+        <div class="section">
+            <h2>핵심 요약</h2>
+            <div class="summary-grid">
+                <div class="metric-card">
+                    <div class="value">4,217명</div>
+                    <div class="label">최신 WAU</div>
+                    <div class="change negative">전주 대비 -4.3%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="value">453명</div>
+                    <div class="label">최신 NAU</div>
+                    <div class="change positive">전주 대비 +2.7%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="value">51%</div>
+                    <div class="label">1주차 리텐션 평균</div>
+                    <div class="change neutral">16주 평균</div>
+                </div>
+                <div class="metric-card">
+                    <div class="value">41%</div>
+                    <div class="label">최근 1주차 리텐션</div>
+                    <div class="change negative">평균 대비 -10%p</div>
+                </div>
+            </div>
+            <div class="insight-box">
+                <h3>핵심 인사이트</h3>
+                <div id="summary-insight"><p><strong>플래토가 위로 깨졌다 — WAU 4,407명으로 사상 최고를 경신한 뒤 4,217명. 지난 보고서가 "못 하면 이 플래토가 천장이 된다"고 썼던 3,600~3,950 박스가 한 달 만에 뚫렸다.</strong> 8월 말부터 NAU가 441 → 453명으로 재가속하며 WAU를 밀어올렸고, 이는 6월 파도 이후 처음으로 두 주 연속 440명을 넘긴 기록입니다. 지난달의 또 다른 관찰 지점이었던 "최근 코호트 W1 약세"는 Aug 17 코호트가 W1 55.0%를 찍으며 노이즈로 판정됐습니다. 다만 이번 파도의 첫 대량 코호트(Aug 31, 441명)의 W1이 41.0%(잠정)로 낮게 출발한 점은 다음 달 확인 대상입니다.</p><ul><li><strong>WAU:</strong> 3,939명(Aug 17) → 4,217명(Sep 07), 고점 4,407명(Aug 31) — 사상 최고, 이전 정점(Jul 06 3,952명) 대비 +11.5%</li><li><strong>NAU:</strong> 441 → 453명 — 6월 파도 이후 첫 2주 연속 440명+, 최근 4주 평균 408명으로 "400명대 안착" 과제 사실상 달성</li><li><strong>한국 외 WAU:</strong> 209명, 비중 4.9% — 이번 성장은 전적으로 한국발(한국 코어 3,769 → 4,240명 +12.5%)</li><li><strong>리텐션:</strong> W1 50.6% — 지난달과 같은 N-Day 방식이라 처음으로 직접 비교 가능, 50.9% → 50.6% 보합에 W12는 25.3% → 26.5%로 오히려 개선. 구조 건재</li><li><strong>관찰 지점:</strong> Aug 31 대량 코호트 W1 41.0%(잠정) — 9월 파도의 질을 가르는 첫 시험대</li></ul><p><strong>[전월 액션 후속]</strong> ① "8월 코호트 W1 약세가 추세인지" → <strong>노이즈로 판정.</strong> Aug 10(40.9%)이 저점이었고 Aug 17은 55.0%로 평균을 상회했습니다. ② "유입원 규명" → <strong>미해결인 채로 세 번째 파도가 왔습니다.</strong> 9월 파도는 새학기·교회 가을 재공지 가설이 유력하지만(과거 한 파트너 교회의 9월 파동 전례) 여전히 데이터로 귀속하지 못합니다. <strong>이번 달 핵심 결론: 천장이 아니었다는 것은 증명됐다. 그러나 세 번째 파도까지 '왜'를 모른 채 받았다 — 유입 경로 계측(가입 설문·초대 코드 귀속)이 더는 미룰 수 없는 1순위다.</strong></p></div>
+            </div>
+        </div>
+
+        <!-- WAU 섹션 -->
+        <div class="section">
+            <h2>WAU (주간 활성 사용자)</h2>
+            <div class="chart-container">
+                <canvas id="wauChart"></canvas>
+            </div>
+            <div class="insight-box">
+                <h3>WAU 분석</h3>
+                <div id="wau-insight"><p><strong>3,600~3,950 플래토를 위로 돌파 — Aug 31 주 4,407명은 서비스 사상 최고치.</strong> 지난 보고서는 "5,000명 정상상태로 다시 올라서려면 NAU가 400명대에 안정적으로 눌러앉아야 한다"고 썼는데, 정확히 그 조건이 충족되면서 WAU가 반응했습니다. 8월 중순부터 3,939 → 3,986 → 4,407(+10.6%)로 3주 연속 상승했고, 최신 주는 4,217명(-4.3%)으로 소폭 되돌림 — 6월 급등 때와 같은 "급등 후 조정" 곡선입니다.</p><ul><li><strong>MoM:</strong> 3,939명(Aug 17) → 4,217명(Sep 07) — +7.1%, 두 달 연속 보합이던 흐름이 상승으로 전환</li><li><strong>고점:</strong> 4,407명(Aug 31) — 이전 최고 Jul 06 3,952명을 +11.5% 경신</li><li><strong>27주 성장:</strong> 2,985명(Mar 09) → 4,217명(Sep 07) — +41.3%</li><li><strong>새 박스 추정:</strong> 4,000~4,400명 — 6월이 3,100 → 3,700대로 계단을 만들었듯, 9월 파도가 4,000대 계단을 만드는 중</li></ul><p>6월의 전례를 따르면 관전 포인트는 <strong>조정이 어디서 멈추는가</strong>입니다. 6월 급등은 -9.4% 조정 후 새 플래토로 굳었습니다. 이번에도 4,000명 위에서 조정이 멈추면 계단 확정이고, 3,900대로 되밀리면 파도 소실입니다. 그 판정은 결국 이번 파도 코호트의 리텐션(아래 섹션)이 내립니다.</p></div>
+            </div>
+            <button class="collapsible" onclick="toggleCollapsible(this)">원본 데이터 보기</button>
+            <div class="collapsible-content">
+                <div class="data-table">
+                    <table>
+                        <thead><tr><th>날짜</th><th>값</th></tr></thead>
+                        <tbody><tr><td>2026-03-09</td><td>2,985</td></tr>
+<tr><td>2026-03-16</td><td>2,945</td></tr>
+<tr><td>2026-03-23</td><td>2,998</td></tr>
+<tr><td>2026-03-30</td><td>3,046</td></tr>
+<tr><td>2026-04-06</td><td>2,992</td></tr>
+<tr><td>2026-04-13</td><td>3,146</td></tr>
+<tr><td>2026-04-20</td><td>3,038</td></tr>
+<tr><td>2026-04-27</td><td>3,036</td></tr>
+<tr><td>2026-05-04</td><td>3,092</td></tr>
+<tr><td>2026-05-11</td><td>3,101</td></tr>
+<tr><td>2026-05-18</td><td>3,067</td></tr>
+<tr><td>2026-05-25</td><td>3,087</td></tr>
+<tr><td>2026-06-01</td><td>3,147</td></tr>
+<tr><td>2026-06-08</td><td>3,582</td></tr>
+<tr><td>2026-06-15</td><td>3,619</td></tr>
+<tr><td>2026-06-22</td><td>3,625</td></tr>
+<tr><td>2026-06-29</td><td>3,782</td></tr>
+<tr><td>2026-07-06</td><td>3,952</td></tr>
+<tr><td>2026-07-13</td><td>3,742</td></tr>
+<tr><td>2026-07-20</td><td>3,651</td></tr>
+<tr><td>2026-07-27</td><td>3,585</td></tr>
+<tr><td>2026-08-03</td><td>3,685</td></tr>
+<tr><td>2026-08-10</td><td>3,872</td></tr>
+<tr><td>2026-08-17</td><td>3,939</td></tr>
+<tr><td>2026-08-24</td><td>3,986</td></tr>
+<tr><td>2026-08-31</td><td>4,407</td></tr>
+<tr><td>2026-09-07</td><td>4,217</td></tr>
+</tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- WAU 지역별 분석 섹션 (글로벌 오픈 후) -->
+        <div class="section">
+            <h2>WAU 지역별 분석 (한국 vs 한국 외)</h2>
+            <div class="region-stats">
+                <div class="region-stat-card">
+                    <div class="region-label">한국</div>
+                    <div class="region-value">4,045<span class="region-unit">명</span></div>
+                    <div class="region-change negative">전주 대비 -4.6%</div>
+                </div>
+                <div class="region-stat-card">
+                    <div class="region-label">한국 외 (글로벌)</div>
+                    <div class="region-value">209<span class="region-unit">명</span></div>
+                    <div class="region-change positive">전주 대비 +9.4%</div>
+                </div>
+                <div class="region-stat-card">
+                    <div class="region-label">한국 외 비중</div>
+                    <div class="region-value">4.91<span class="region-unit">%</span></div>
+                    <div class="region-change">전체 WAU 중 한국 외 사용자</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="wauRegionChart"></canvas>
+            </div>
+            <div class="chart-container" style="margin-top: 24px;">
+                <canvas id="wauRegionShareChart"></canvas>
+            </div>
+            <div class="insight-box">
+                <h3>지역별 WAU 분석</h3>
+                <div id="wau-region-insight"><p><strong>한국 외 WAU 190~209명 횡보 — 이번 달 성장은 100% 한국발이다.</strong> 8월 말 190명대까지 눌렸다가 최신 209명으로 회복했지만, 같은 기간 한국 코어가 3,769 → 4,240명(+12.5%)으로 뛰면서 비중은 5.5% → 4.9%로 내려왔습니다. 해외 축이 꺾인 게 아니라 분모가 커진 결과입니다.</p><ul><li><strong>한국 외 WAU:</strong> 219명(Aug 17) → 209명(Sep 07) — 저점 190명(Aug 24), 200명대 초반 횡보</li><li><strong>비중:</strong> 5.5% → 4.9% — 절대 규모 유지, 상대 비중은 국내 급증으로 희석</li><li><strong>한국 코어:</strong> 3,769명 → 4,045명(고점 4,240명) — 9월 파도의 주체</li></ul><p>판단 기준은 지난달과 동일하게 유지합니다 — 한국 외 유입의 리텐션이 국내 수준을 지키는지, 특정 언어권 집중이 나타나는지. 9월 파도가 한국발이라는 사실 자체가 유입원 가설(새학기·교회 가을 재공지)을 지지하는 정황 증거이기도 합니다. 해외 확산이라면 이런 비대칭이 나오지 않습니다. 글로벌 축은 여전히 '천천히 자라는 축'으로 두면 됩니다.</p></div>
+            </div>
+        </div>
+
+        <!-- NAU 섹션 -->
+        <div class="section">
+            <h2>NAU (주간 신규 사용자)</h2>
+            <div class="chart-container">
+                <canvas id="nauChart"></canvas>
+            </div>
+            <div class="insight-box">
+                <h3>NAU 분석</h3>
+                <div id="nau-insight"><p><strong>두 주 연속 440명+ — 6월 파도 이후 최대 유입이 8월 말에 시작됐다.</strong> 지난 보고서 시점의 "최근 6주 평균 330명" 베이스라인에서, Aug 24 주 327명으로 한 번 눌렸다가 441 → 453명으로 급반등했습니다. 453명은 6월 스파이크(612·511·515명)를 제외하면 관측 이래 최고치입니다.</p><ul><li><strong>최근 4주:</strong> 409 → 327 → 441 → 453명 — 평균 408명, 전월 평균(330명) 대비 +24%</li><li><strong>MoM:</strong> 409명(Aug 17) → 453명(Sep 07), 파도 시작점은 Aug 31 주</li><li><strong>구조:</strong> 3월 이후 세 번째 파도 — 6월(대형), 8월 중순(재가속), 9월(현재). 파도 사이 저점이 255 → 327명으로 높아지는 계단 구조 유지</li><li><strong>질(조기 신호):</strong> Aug 31 코호트 W1 41.0%(잠정) — 6월 파도 코호트의 W1(43~53%)보다 낮게 출발, 파도의 질은 다음 달 판정</li></ul><p>세 번째 파도까지 왔지만 <strong>유입원은 여전히 규명되지 않았습니다.</strong> 시기(8월 말~9월)와 한국 편중을 보면 새학기·교회 가을 사역 시즌 재공지 가설이 가장 유력합니다 — 과거 한 파트너 교회에서 9월 공지 파동이 실측된 전례가 있습니다. 하지만 가설은 재현 전략이 될 수 없습니다. 다음 파도를 의도적으로 만들려면 가입 경로 설문 또는 초대 코드 귀속 계측이 필요하고, 이것이 석 달째 이월되고 있는 유일한 숙제입니다.</p></div>
+            </div>
+            <button class="collapsible" onclick="toggleCollapsible(this)">원본 데이터 보기</button>
+            <div class="collapsible-content">
+                <div class="data-table">
+                    <table>
+                        <thead><tr><th>날짜</th><th>값</th></tr></thead>
+                        <tbody><tr><td>2026-03-09</td><td>508</td></tr>
+<tr><td>2026-03-16</td><td>361</td></tr>
+<tr><td>2026-03-23</td><td>316</td></tr>
+<tr><td>2026-03-30</td><td>329</td></tr>
+<tr><td>2026-04-06</td><td>359</td></tr>
+<tr><td>2026-04-13</td><td>272</td></tr>
+<tr><td>2026-04-20</td><td>236</td></tr>
+<tr><td>2026-04-27</td><td>312</td></tr>
+<tr><td>2026-05-04</td><td>248</td></tr>
+<tr><td>2026-05-11</td><td>289</td></tr>
+<tr><td>2026-05-18</td><td>224</td></tr>
+<tr><td>2026-05-25</td><td>279</td></tr>
+<tr><td>2026-06-01</td><td>278</td></tr>
+<tr><td>2026-06-08</td><td>612</td></tr>
+<tr><td>2026-06-15</td><td>511</td></tr>
+<tr><td>2026-06-22</td><td>433</td></tr>
+<tr><td>2026-06-29</td><td>515</td></tr>
+<tr><td>2026-07-06</td><td>397</td></tr>
+<tr><td>2026-07-13</td><td>349</td></tr>
+<tr><td>2026-07-20</td><td>254</td></tr>
+<tr><td>2026-07-27</td><td>304</td></tr>
+<tr><td>2026-08-03</td><td>298</td></tr>
+<tr><td>2026-08-10</td><td>362</td></tr>
+<tr><td>2026-08-17</td><td>409</td></tr>
+<tr><td>2026-08-24</td><td>327</td></tr>
+<tr><td>2026-08-31</td><td>441</td></tr>
+<tr><td>2026-09-07</td><td>453</td></tr>
+</tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 주간 리텐션 섹션 -->
+        <div class="section">
+            <h2>주간 리텐션</h2>
+            <div class="chart-container">
+                <canvas id="retentionCurveChart"></canvas>
+            </div>
+            <p style="font-size: 12.5px; color: #6b6b6b; margin: 10px 4px 0;">
+                ※ 곡선은 월간 건강검진 범위인 W12(3개월)까지 표시합니다. 그 이후는 관측 코호트가 적어
+                특정 코호트의 개성이 곡선을 좌우하는 저신뢰 구간이라 제외하며(코호트 3개 미만 구간은 점선),
+                장기 안착점 판단은 코호트별 곡선과 분기 회고에서 다룹니다.
+            </p>
+            <div class="insight-box">
+                <h3>리텐션 분석</h3>
+                <div id="retention-insight"><p><strong>이번 달부터 N-Day 방식 MoM 직접 비교가 가능해졌다 — 그리고 곡선은 흔들리지 않았다.</strong> W1 50.9% → 50.6%로 보합, 꼬리는 오히려 두꺼워졌습니다(W12 25.3% → 26.5%). 유입이 늘어나는 구간에서 리텐션 구조가 유지된다는 것이 핵심입니다.</p><ul><li><strong>곡선(N-Day, 글로벌):</strong> W1 50.6% · W2 43.9% · W4 36.0% · W8 29.3% · W12 26.5% — W8 이후 25~30% 평탄화, 전형적 건강 패턴 유지</li><li><strong>전월 관찰 지점 해소:</strong> "최근 코호트 W1 약세" → Aug 10 40.9%가 저점, Aug 17 55.0% · Aug 24 50.5%로 반등 — 추세가 아니라 노이즈였음</li><li><strong>6월 코호트 장기 검증 지속:</strong> Jun 08(612명) W12 24.2%, Jun 15(511명) W11 29.7% — 대량 유입 코호트가 3개월 차에도 24~30% 유지, '자산' 판정 유효</li><li><strong>새 관찰 지점:</strong> Aug 31 코호트(441명) W1 41.0% — 잠정치(막내 멤버들의 W1 창이 아직 미완성이라 소폭 오를 여지 있음)지만, 대형 코호트가 평균(50.6%) 아래로 출발한 것은 사실</li></ul><p>이번 파도가 6월과 같은 '따뜻한 경로'(지인·공동체)인지, 처음으로 콜드 성격이 섞인 유입인지가 Aug 31·Sep 07 코호트의 W1~W4에서 드러납니다. 6월 코호트들은 W4에 34~40%를 지켰습니다. <strong>다음 달 판정 기준: Aug 31 코호트 W4가 30% 위에서 안착하면 계단 확정, 20%대 중반 아래로 무너지면 이번 파도는 질이 다른 유입입니다.</strong></p></div>
+            </div>
+            <button class="collapsible" onclick="toggleCollapsible(this)">원본 데이터 보기</button>
+            <div class="collapsible-content">
+                <div class="data-table">
+                    <table>
+                        <tr><th>[ 읽는 방법 ]</th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th><th></th></tr>
+<tr><td>• 각 행은 특정 주에 처음 방문한 사용자 그룹(코호트)입니다.</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>• Week 0: 첫 방문 주에 활동한 사용자 수 (항상 100%)</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>• Week 1, 2, 3...: 첫 방문 후 1주, 2주, 3주 뒤에 다시 돌아온 사용자 수</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>• Overall 행: 전체 코호트의 평균 리텐션율</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>예) Dec 22, 2025 코호트가 Week 2에 306명 → 12월 22일 주에 처음 온 465명 중 306명(65.8%)이 2주 후에도 활동</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Segment</td><td>Start Date</td><td>Users</td><td>Week 0</td><td>Week 1</td><td>Week 2</td><td>Week 3</td><td>Week 4</td><td>Week 5</td><td>Week 6</td><td>Week 7</td><td>Week 8</td><td>Week 9</td><td>Week 10</td><td>Week 11</td><td>Week 12</td><td>Week 13</td><td>Week 14</td></tr>
+<tr><td>Global</td><td>Overall</td><td>Retained</td><td class='retention-cell'>5,865</td><td class='retention-cell'>2,727</td><td class='retention-cell'>2,221</td><td class='retention-cell'>1,869</td><td class='retention-cell'>1,542</td><td class='retention-cell'>1,365</td><td class='retention-cell'>1,179</td><td class='retention-cell'>1,025</td><td class='retention-cell'>909</td><td class='retention-cell'>783</td><td class='retention-cell'>600</td><td class='retention-cell'>479</td><td class='retention-cell'>339</td><td class='retention-cell'>160</td><td class='retention-cell'>75</td></tr>
+<tr><td>Global</td><td>Overall</td><td>Retained %</td><td>100.0%</td><td>50.57%</td><td>43.87%</td><td>40.13%</td><td>36.0%</td><td>34.28%</td><td>32.11%</td><td>29.95%</td><td>29.29%</td><td>29.0%</td><td>27.15%</td><td>27.53%</td><td>26.53%</td><td>26.27%</td><td>24.12%</td></tr>
+<tr><td>Global</td><td>Sep 14, 2026</td><td>17</td><td class='retention-cell'>17</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Global</td><td>Sep 07, 2026</td><td>453</td><td class='retention-cell'>453</td><td class='retention-cell'>14</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Global</td><td>Aug 31, 2026</td><td>441</td><td class='retention-cell'>441</td><td class='retention-cell'>181</td><td class='retention-cell'>14</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Global</td><td>Aug 24, 2026</td><td>327</td><td class='retention-cell'>327</td><td class='retention-cell'>165</td><td class='retention-cell'>121</td><td class='retention-cell'>6</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Global</td><td>Aug 17, 2026</td><td>409</td><td class='retention-cell'>409</td><td class='retention-cell'>225</td><td class='retention-cell'>186</td><td class='retention-cell'>126</td><td class='retention-cell'>8</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Global</td><td>Aug 10, 2026</td><td>362</td><td class='retention-cell'>362</td><td class='retention-cell'>148</td><td class='retention-cell'>149</td><td class='retention-cell'>130</td><td class='retention-cell'>85</td><td class='retention-cell'>7</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Global</td><td>Aug 03, 2026</td><td>298</td><td class='retention-cell'>298</td><td class='retention-cell'>134</td><td class='retention-cell'>112</td><td class='retention-cell'>102</td><td class='retention-cell'>88</td><td class='retention-cell'>60</td><td class='retention-cell'>0</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Global</td><td>Jul 27, 2026</td><td>304</td><td class='retention-cell'>304</td><td class='retention-cell'>138</td><td class='retention-cell'>133</td><td class='retention-cell'>117</td><td class='retention-cell'>105</td><td class='retention-cell'>107</td><td class='retention-cell'>63</td><td class='retention-cell'>2</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Global</td><td>Jul 20, 2026</td><td>254</td><td class='retention-cell'>254</td><td class='retention-cell'>124</td><td class='retention-cell'>101</td><td class='retention-cell'>97</td><td class='retention-cell'>88</td><td class='retention-cell'>88</td><td class='retention-cell'>80</td><td class='retention-cell'>57</td><td class='retention-cell'>4</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Global</td><td>Jul 13, 2026</td><td>349</td><td class='retention-cell'>349</td><td class='retention-cell'>181</td><td class='retention-cell'>144</td><td class='retention-cell'>118</td><td class='retention-cell'>106</td><td class='retention-cell'>104</td><td class='retention-cell'>100</td><td class='retention-cell'>94</td><td class='retention-cell'>69</td><td class='retention-cell'>8</td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Global</td><td>Jul 06, 2026</td><td>397</td><td class='retention-cell'>397</td><td class='retention-cell'>221</td><td class='retention-cell'>180</td><td class='retention-cell'>172</td><td class='retention-cell'>157</td><td class='retention-cell'>147</td><td class='retention-cell'>134</td><td class='retention-cell'>128</td><td class='retention-cell'>123</td><td class='retention-cell'>84</td><td class='retention-cell'>2</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>Global</td><td>Jun 29, 2026</td><td>515</td><td class='retention-cell'>515</td><td class='retention-cell'>264</td><td class='retention-cell'>214</td><td class='retention-cell'>197</td><td class='retention-cell'>180</td><td class='retention-cell'>178</td><td class='retention-cell'>167</td><td class='retention-cell'>151</td><td class='retention-cell'>143</td><td class='retention-cell'>146</td><td class='retention-cell'>85</td><td class='retention-cell'>9</td><td></td><td></td><td></td></tr>
+<tr><td>Global</td><td>Jun 22, 2026</td><td>433</td><td class='retention-cell'>433</td><td class='retention-cell'>237</td><td class='retention-cell'>187</td><td class='retention-cell'>183</td><td class='retention-cell'>155</td><td class='retention-cell'>153</td><td class='retention-cell'>146</td><td class='retention-cell'>134</td><td class='retention-cell'>118</td><td class='retention-cell'>135</td><td class='retention-cell'>109</td><td class='retention-cell'>82</td><td class='retention-cell'>3</td><td></td><td></td></tr>
+<tr><td>Global</td><td>Jun 15, 2026</td><td>511</td><td class='retention-cell'>511</td><td class='retention-cell'>266</td><td class='retention-cell'>242</td><td class='retention-cell'>237</td><td class='retention-cell'>206</td><td class='retention-cell'>189</td><td class='retention-cell'>184</td><td class='retention-cell'>177</td><td class='retention-cell'>170</td><td class='retention-cell'>169</td><td class='retention-cell'>172</td><td class='retention-cell'>152</td><td class='retention-cell'>119</td><td class='retention-cell'>12</td><td></td></tr>
+<tr><td>Global</td><td>Jun 08, 2026</td><td>612</td><td class='retention-cell'>612</td><td class='retention-cell'>272</td><td class='retention-cell'>275</td><td class='retention-cell'>247</td><td class='retention-cell'>213</td><td class='retention-cell'>182</td><td class='retention-cell'>175</td><td class='retention-cell'>166</td><td class='retention-cell'>168</td><td class='retention-cell'>151</td><td class='retention-cell'>148</td><td class='retention-cell'>167</td><td class='retention-cell'>148</td><td class='retention-cell'>107</td><td class='retention-cell'>2</td></tr>
+<tr><td>Global</td><td>Jun 01, 2026</td><td>278</td><td class='retention-cell'>278</td><td class='retention-cell'>159</td><td class='retention-cell'>127</td><td class='retention-cell'>124</td><td class='retention-cell'>114</td><td class='retention-cell'>110</td><td class='retention-cell'>93</td><td class='retention-cell'>77</td><td class='retention-cell'>88</td><td class='retention-cell'>82</td><td class='retention-cell'>79</td><td class='retention-cell'>75</td><td class='retention-cell'>85</td><td class='retention-cell'>65</td><td class='retention-cell'>54</td></tr>
+<tr><td>Global</td><td>May 25, 2026</td><td>279</td><td class='retention-cell'>279</td><td class='retention-cell'>161</td><td class='retention-cell'>133</td><td class='retention-cell'>121</td><td class='retention-cell'>108</td><td class='retention-cell'>95</td><td class='retention-cell'>89</td><td class='retention-cell'>84</td><td class='retention-cell'>79</td><td class='retention-cell'>78</td><td class='retention-cell'>69</td><td class='retention-cell'>74</td><td class='retention-cell'>71</td><td class='retention-cell'>82</td><td class='retention-cell'>65</td></tr>
+
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 코호트별 리텐션 추이 섹션 -->
+        <div class="section">
+            <h2>코호트별 리텐션 추이</h2>
+            <div class="chart-container">
+                <canvas id="retentionChart"></canvas>
+            </div>
+            <div class="insight-box">
+                <h3>리텐션 트렌드 분석</h3>
+                <div id="retention-over-time-insight"><p><strong>장기 안착점 20~30% 구조가 다시 한 번 확인됐다 — 이제 질문은 '9월 파도 코호트가 이 구조에 합류하는가'로 좁혀진다.</strong> 봄 코호트(May 25)는 W12~W14에서 25.4% → 29.4% → 23.3%로 20%대 중후반 평탄대를 그리고 있고, 6월 대량 코호트(Jun 08)도 W12 24.2%로 같은 궤도에 올라탔습니다. 유입 규모와 무관하게 약 4분의 1이 석 달 뒤에도 남는 구조입니다.</p><ul><li><strong>장기 안착점:</strong> May 25 W12~W14 = 25.4% → 29.4% → 23.3%(주간 노이즈 포함), Jun 08 W12 24.2% — 20~30% 평탄대 재확인</li><li><strong>6월 코호트 성숙 지속:</strong> Jun 15 W11 29.7% · Jun 22 W10 25.2% · Jun 29 W9 28.3% — 상단(30% 안팎) 유지</li><li><strong>최근 코호트 W1 편차:</strong> Jul 06 55.7% → Aug 10 40.9% → Aug 17 55.0% → Aug 31 41.0%(잠정) — 단조 하향이 아니라 코호트별 진폭, 다만 규모가 큰 코호트(Aug 31, 441명)가 낮은 쪽에 선 점이 특징</li></ul><p>지난 보고서의 관전 포인트 두 개 중 ① "8월 코호트 W1 약세가 추세인지"는 <strong>노이즈로 판정</strong>됐고, ② "NAU 재가속 코호트의 안착점 형성"은 Aug 17 코호트가 W1 55.0% · W2 45.5%로 좋은 출발을 보이며 진행 중입니다. 다음 달 관전 포인트는 하나로 수렴합니다: <strong>9월 파도의 두 대형 코호트(Aug 31 441명 · Sep 07 453명)가 W4에서 6월 파도의 궤도(34~40%)에 합류하는가.</strong> 합류하면 WAU 4,000대 계단은 자산으로 확정되고, 이탈하면 유입원 규명 없이 받은 세 번째 파도의 대가를 처음으로 치르게 됩니다.</p></div>
+            </div>
+        </div>
+
+        <!-- 후원 섹션 -->
+        <div class="section">
+            <h2>후원 (Sponsorship)</h2>
+            <div class="region-stats">
+                <div class="region-stat-card">
+                    <div class="region-label">MRR (정기후원)</div>
+                    <div class="region-value">₩304,966</div>
+                    <div class="region-change">활성 정기후원 31건</div>
+                </div>
+                <div class="region-stat-card">
+                    <div class="region-label">최근 28일 매출</div>
+                    <div class="region-value">₩741,520</div>
+                    <div class="region-change">RevenueCat 기준 (gross)</div>
+                </div>
+                <div class="region-stat-card">
+                    <div class="region-label">최신 주 결제</div>
+                    <div class="region-value">22<span class="region-unit">건</span></div>
+                    <div class="region-change positive">전주 13건 · 정기 시작 8건</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="sponsorshipWeeklyChart"></canvas>
+            </div>
+            <div class="chart-container" style="margin-top: 24px;">
+                <canvas id="sponsorshipRevenueChart"></canvas>
+            </div>
+            <p style="font-size: 12.5px; color: #6b6b6b; margin: 10px 4px 0;">
+                ※ 주간 결제 건수는 Amplitude 이벤트(일시+정기 결제 완료 / 정기후원 시작), 월별 매출은 RevenueCat(KRW, gross) 기준.
+                마지막 달은 부분 집계: 2026-09-01 ~ 2026-09-13
+            </p>
+            <div class="insight-box">
+                <h3>후원 분석</h3>
+                <div id="sponsorship-insight"><p><strong>후원의 두 장치(편지·인터스티셜)가 결제를 만든다는 것이 처음으로 주간 단위에서 읽혔다 — 9/7 주 결제 22건·정기 시작 8건 동시 최고.</strong> 파동의 시점이 정확히 장치의 작동 시점과 겹칩니다: 8/24 주의 정기 시작 7건은 8/25 상반기 사역 보고서 편지(232명 발송) 직후이고, 9/7 주의 결제 22건·정기 8건은 9/9~11 후원 인터스티셜 일제 노출(1.27.1 유예 만료, 이틀간 400여 명)과 일치합니다. 우연히 흩어져 오던 결제가 아니라, 보낸 만큼 돌아오는 구조가 보이기 시작했습니다.</p><ul><li><strong>정기후원 엔진:</strong> 8/1 개통 후 6주 누적 시작 28건, 활성 31건, MRR ₩304,966 — 건당 평균 약 ₩9,800</li><li><strong>주간 결제:</strong> 22건(9/7 주) — 후원 기능 오픈 직후(3월 말~4월 초 36·55건)를 제외하면 최고, 직전 4주 평균(14.5건)의 1.5배</li><li><strong>월 매출(RevenueCat, gross):</strong> 5~8월 ₩54만~70만 박스 → 9월은 13일 만에 ₩443,045로 8월 전체의 64% — 이 페이스면 ₩100만 안팎, 오픈월 제외 최고</li><li><strong>최근 28일 매출:</strong> ₩741,520 — 8월 한 달 전체(₩696,805)를 이미 상회</li></ul><p>다만 두 가지를 감안하고 읽어야 합니다. 첫째, 9/7 주의 급증에는 <strong>인터스티셜 백로그 일제 소진</strong>이 포함돼 있습니다 — 10일 유예를 넘긴 사용자들이 한꺼번에 안내를 본 1회성 재고 소진이므로, 진짜 유량은 다음 2~3주의 정상 흐름으로 판정해야 합니다. 둘째, MRR은 스톡(누적) 지표라 지금의 ₩30만은 시작점입니다. <strong>다음 달 관전 포인트: ① 웜 편지 D+30 판독(9/24 스냅샷 명단의 정기 전환) ② 인터스티셜 백로그 소진 후 주간 정기 시작이 어디에 안착하는가(콜드 상시 기대치는 월 8~9건) ③ 첫 갱신 사이클 생존율 — 정기후원의 진짜 시험은 시작이 아니라 두 번째 결제다.</strong></p></div>
+            </div>
+            <button class="collapsible" onclick="toggleCollapsible(this)">원본 데이터 보기</button>
+            <div class="collapsible-content">
+                <div class="data-table">
+                    <table>
+                        <thead><tr><th>주 시작일</th><th>결제 건수</th><th>정기 시작</th></tr></thead>
+                        <tbody><tr><td>2026-03-30</td><td>36</td><td>0</td></tr>
+<tr><td>2026-04-06</td><td>55</td><td>0</td></tr>
+<tr><td>2026-04-13</td><td>21</td><td>0</td></tr>
+<tr><td>2026-04-20</td><td>19</td><td>0</td></tr>
+<tr><td>2026-04-27</td><td>15</td><td>0</td></tr>
+<tr><td>2026-05-04</td><td>13</td><td>0</td></tr>
+<tr><td>2026-05-11</td><td>9</td><td>0</td></tr>
+<tr><td>2026-05-18</td><td>9</td><td>0</td></tr>
+<tr><td>2026-05-25</td><td>5</td><td>0</td></tr>
+<tr><td>2026-06-01</td><td>3</td><td>0</td></tr>
+<tr><td>2026-06-08</td><td>14</td><td>0</td></tr>
+<tr><td>2026-06-15</td><td>13</td><td>0</td></tr>
+<tr><td>2026-06-22</td><td>8</td><td>0</td></tr>
+<tr><td>2026-06-29</td><td>13</td><td>0</td></tr>
+<tr><td>2026-07-06</td><td>18</td><td>0</td></tr>
+<tr><td>2026-07-13</td><td>15</td><td>0</td></tr>
+<tr><td>2026-07-20</td><td>7</td><td>0</td></tr>
+<tr><td>2026-07-27</td><td>10</td><td>2</td></tr>
+<tr><td>2026-08-03</td><td>6</td><td>1</td></tr>
+<tr><td>2026-08-10</td><td>21</td><td>4</td></tr>
+<tr><td>2026-08-17</td><td>8</td><td>4</td></tr>
+<tr><td>2026-08-24</td><td>16</td><td>7</td></tr>
+<tr><td>2026-08-31</td><td>13</td><td>2</td></tr>
+<tr><td>2026-09-07</td><td>22</td><td>8</td></tr>
+</tbody>
+                    </table>
+                </div>
+                <div class="data-table" style="margin-top: 16px;">
+                    <table>
+                        <thead><tr><th>월</th><th>매출 (KRW)</th></tr></thead>
+                        <tbody><tr><td>2026-04</td><td>₩2,349,349</td></tr>
+<tr><td>2026-05</td><td>₩544,076</td></tr>
+<tr><td>2026-06</td><td>₩668,686</td></tr>
+<tr><td>2026-07</td><td>₩647,396</td></tr>
+<tr><td>2026-08</td><td>₩696,805</td></tr>
+<tr><td>2026-09</td><td>₩443,045</td></tr>
+</tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p><span class="logo">Biblessia Analytics</span> 제작</p>
+        </footer>
+    </div>
+
+    <script>
+        // 접기/펼치기 토글
+        function toggleCollapsible(btn) {
+            const content = btn.nextElementSibling;
+            content.classList.toggle('active');
+        }
+
+        // Chart.js 다크 테마 설정
+        Chart.defaults.color = '#666666';
+        Chart.defaults.borderColor = '#222222';
+        Chart.defaults.font.family = "'Pretendard', sans-serif";
+
+        // WAU 차트
+        new Chart(document.getElementById('wauChart'), {
+            type: 'line',
+            data: {
+                labels: ["Mar 09", "Mar 16", "Mar 23", "Mar 30", "Apr 06", "Apr 13", "Apr 20", "Apr 27", "May 04", "May 11", "May 18", "May 25", "Jun 01", "Jun 08", "Jun 15", "Jun 22", "Jun 29", "Jul 06", "Jul 13", "Jul 20", "Jul 27", "Aug 03", "Aug 10", "Aug 17", "Aug 24", "Aug 31", "Sep 07"],
+                datasets: [{
+                    label: 'WAU',
+                    data: [2985, 2945, 2998, 3046, 2992, 3146, 3038, 3036, 3092, 3101, 3067, 3087, 3147, 3582, 3619, 3625, 3782, 3952, 3742, 3651, 3585, 3685, 3872, 3939, 3986, 4407, 4217],
+                    borderColor: '#ffffff',
+                    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#0a0a0a',
+                    pointBorderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#ffffff',
+                        bodyColor: '#a0a0a0',
+                        borderColor: '#333333',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: '#1a1a1a' },
+                        ticks: { maxRotation: 45, font: { size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#1a1a1a' },
+                        ticks: { font: { size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // WAU 지역별 차트 (한국 vs 한국 외) - 듀얼 Y축 (한국 외는 우측 축)
+        new Chart(document.getElementById('wauRegionChart'), {
+            type: 'line',
+            data: {
+                labels: ["Mar 09", "Mar 16", "Mar 23", "Mar 30", "Apr 06", "Apr 13", "Apr 20", "Apr 27", "May 04", "May 11", "May 18", "May 25", "Jun 01", "Jun 08", "Jun 15", "Jun 22", "Jun 29", "Jul 06", "Jul 13", "Jul 20", "Jul 27", "Aug 03", "Aug 10", "Aug 17", "Aug 24", "Aug 31", "Sep 07"],
+                datasets: [
+                    {
+                        label: '한국',
+                        data: [2924, 2890, 2926, 2981, 2927, 3078, 2981, 2976, 2997, 2989, 2958, 2971, 3033, 3449, 3486, 3475, 3635, 3790, 3577, 3472, 3414, 3512, 3694, 3769, 3845, 4240, 4045],
+                        borderColor: '#ffffff',
+                        backgroundColor: 'rgba(255, 255, 255, 0.05)',
+                        fill: false,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#0a0a0a',
+                        pointBorderWidth: 2,
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: '한국 외',
+                        data: [76, 86, 96, 89, 88, 93, 84, 91, 121, 138, 131, 144, 134, 154, 154, 195, 197, 204, 214, 222, 218, 233, 230, 219, 190, 191, 209],
+                        borderColor: '#00d4aa',
+                        backgroundColor: 'rgba(0, 212, 170, 0.1)',
+                        fill: false,
+                        tension: 0.4,
+                        borderWidth: 2,
+                        borderDash: [4, 4],
+                        pointBackgroundColor: '#00d4aa',
+                        pointBorderColor: '#0a0a0a',
+                        pointBorderWidth: 2,
+                        pointRadius: 3,
+                        pointHoverRadius: 6,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                plugins: {
+                    legend: {
+                        display: true,
+                        labels: { color: '#a0a0a0', font: { size: 12 } }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#ffffff',
+                        bodyColor: '#a0a0a0',
+                        borderColor: '#333333',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: '#1a1a1a' },
+                        ticks: { maxRotation: 45, font: { size: 11 } }
+                    },
+                    y: {
+                        type: 'linear',
+                        position: 'left',
+                        beginAtZero: true,
+                        grid: { color: '#1a1a1a' },
+                        ticks: { font: { size: 11 }, color: '#ffffff' },
+                        title: { display: true, text: '한국 (명)', color: '#ffffff', font: { size: 11 } }
+                    },
+                    y1: {
+                        type: 'linear',
+                        position: 'right',
+                        beginAtZero: true,
+                        grid: { drawOnChartArea: false },
+                        ticks: { font: { size: 11 }, color: '#00d4aa' },
+                        title: { display: true, text: '한국 외 (명)', color: '#00d4aa', font: { size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // WAU 한국 외 비중 추이
+        new Chart(document.getElementById('wauRegionShareChart'), {
+            type: 'line',
+            data: {
+                labels: ["Mar 09", "Mar 16", "Mar 23", "Mar 30", "Apr 06", "Apr 13", "Apr 20", "Apr 27", "May 04", "May 11", "May 18", "May 25", "Jun 01", "Jun 08", "Jun 15", "Jun 22", "Jun 29", "Jul 06", "Jul 13", "Jul 20", "Jul 27", "Aug 03", "Aug 10", "Aug 17", "Aug 24", "Aug 31", "Sep 07"],
+                datasets: [{
+                    label: '한국 외 비중 (%)',
+                    data: [2.53, 2.89, 3.18, 2.9, 2.92, 2.93, 2.74, 2.97, 3.88, 4.41, 4.24, 4.62, 4.23, 4.27, 4.23, 5.31, 5.14, 5.11, 5.64, 6.01, 6.0, 6.22, 5.86, 5.49, 4.71, 4.31, 4.91],
+                    borderColor: '#00d4aa',
+                    backgroundColor: 'rgba(0, 212, 170, 0.08)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointBackgroundColor: '#00d4aa',
+                    pointBorderColor: '#0a0a0a',
+                    pointBorderWidth: 2,
+                    pointRadius: 3,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#ffffff',
+                        bodyColor: '#a0a0a0',
+                        borderColor: '#333333',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) { return context.parsed.y.toFixed(2) + '%'; }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: '#1a1a1a' },
+                        ticks: { maxRotation: 45, font: { size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#1a1a1a' },
+                        ticks: {
+                            font: { size: 11 },
+                            callback: function(value) { return value + '%'; }
+                        }
+                    }
+                }
+            }
+        });
+
+        // NAU 차트
+        new Chart(document.getElementById('nauChart'), {
+            type: 'line',
+            data: {
+                labels: ["Mar 09", "Mar 16", "Mar 23", "Mar 30", "Apr 06", "Apr 13", "Apr 20", "Apr 27", "May 04", "May 11", "May 18", "May 25", "Jun 01", "Jun 08", "Jun 15", "Jun 22", "Jun 29", "Jul 06", "Jul 13", "Jul 20", "Jul 27", "Aug 03", "Aug 10", "Aug 17", "Aug 24", "Aug 31", "Sep 07"],
+                datasets: [{
+                    label: 'NAU',
+                    data: [508, 361, 316, 329, 359, 272, 236, 312, 248, 289, 224, 279, 278, 612, 511, 433, 515, 397, 349, 254, 304, 298, 362, 409, 327, 441, 453],
+                    borderColor: '#00d4aa',
+                    backgroundColor: 'rgba(0, 212, 170, 0.08)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointBackgroundColor: '#00d4aa',
+                    pointBorderColor: '#0a0a0a',
+                    pointBorderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#ffffff',
+                        bodyColor: '#a0a0a0',
+                        borderColor: '#333333',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: '#1a1a1a' },
+                        ticks: { maxRotation: 45, font: { size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#1a1a1a' },
+                        ticks: { font: { size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // 주간 리텐션 곡선 (전체 주차별 리텐션)
+        // 관측 코호트 수가 적은 꼬리 구간(<3개)은 점선·흐린 색으로 구분 (구성 편향 착시 방지)
+        const retCurveCoverage = [17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5];
+        const RET_LOW_COVERAGE = 3;
+        new Chart(document.getElementById('retentionCurveChart'), {
+            type: 'line',
+            data: {
+                labels: ["W0", "W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"],
+                datasets: [{
+                    label: '리텐션 %',
+                    data: [100.0, 50.57, 43.87, 40.13, 36.0, 34.28, 32.11, 29.95, 29.29, 29.0, 27.15, 27.53, 26.53],
+                    borderColor: '#a0a0a0',
+                    backgroundColor: 'rgba(160, 160, 160, 0.05)',
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 2,
+                    segment: {
+                        borderDash: ctx => (retCurveCoverage[ctx.p1DataIndex] !== undefined && retCurveCoverage[ctx.p1DataIndex] < RET_LOW_COVERAGE) ? [5, 6] : undefined,
+                        borderColor: ctx => (retCurveCoverage[ctx.p1DataIndex] !== undefined && retCurveCoverage[ctx.p1DataIndex] < RET_LOW_COVERAGE) ? 'rgba(160, 160, 160, 0.35)' : undefined
+                    },
+                    pointBackgroundColor: ctx => (retCurveCoverage[ctx.dataIndex] !== undefined && retCurveCoverage[ctx.dataIndex] < RET_LOW_COVERAGE) ? '#0a0a0a' : '#a0a0a0',
+                    pointBorderColor: ctx => (retCurveCoverage[ctx.dataIndex] !== undefined && retCurveCoverage[ctx.dataIndex] < RET_LOW_COVERAGE) ? 'rgba(160, 160, 160, 0.45)' : '#0a0a0a',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#ffffff',
+                        bodyColor: '#a0a0a0',
+                        borderColor: '#333333',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                const cov = retCurveCoverage[context.dataIndex];
+                                let label = context.parsed.y + '%';
+                                if (cov !== undefined) {
+                                    label += ' · 관측 코호트 ' + cov + '개';
+                                    if (cov < RET_LOW_COVERAGE) {
+                                        label += ' (저신뢰 구간)';
+                                    }
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: '#1a1a1a' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: '#1a1a1a' },
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 코호트별 리텐션 추이 차트 (Week 1~4 멀티라인)
+        const weekTrends = {"1": [{"date": "May 25", "retention": 57.7}, {"date": "Jun 01", "retention": 57.2}, {"date": "Jun 08", "retention": 44.4}, {"date": "Jun 15", "retention": 52.1}, {"date": "Jun 22", "retention": 54.7}, {"date": "Jun 29", "retention": 51.3}, {"date": "Jul 06", "retention": 55.7}, {"date": "Jul 13", "retention": 51.9}, {"date": "Jul 20", "retention": 48.8}, {"date": "Jul 27", "retention": 45.4}, {"date": "Aug 03", "retention": 45.0}, {"date": "Aug 10", "retention": 40.9}, {"date": "Aug 17", "retention": 55.0}, {"date": "Aug 24", "retention": 50.5}, {"date": "Aug 31", "retention": 41.0}], "2": [{"date": "May 25", "retention": 47.7}, {"date": "Jun 01", "retention": 45.7}, {"date": "Jun 08", "retention": 44.9}, {"date": "Jun 15", "retention": 47.4}, {"date": "Jun 22", "retention": 43.2}, {"date": "Jun 29", "retention": 41.6}, {"date": "Jul 06", "retention": 45.3}, {"date": "Jul 13", "retention": 41.3}, {"date": "Jul 20", "retention": 39.8}, {"date": "Jul 27", "retention": 43.8}, {"date": "Aug 03", "retention": 37.6}, {"date": "Aug 10", "retention": 41.2}, {"date": "Aug 17", "retention": 45.5}, {"date": "Aug 24", "retention": 37.0}], "3": [{"date": "May 25", "retention": 43.4}, {"date": "Jun 01", "retention": 44.6}, {"date": "Jun 08", "retention": 40.4}, {"date": "Jun 15", "retention": 46.4}, {"date": "Jun 22", "retention": 42.3}, {"date": "Jun 29", "retention": 38.3}, {"date": "Jul 06", "retention": 43.3}, {"date": "Jul 13", "retention": 33.8}, {"date": "Jul 20", "retention": 38.2}, {"date": "Jul 27", "retention": 38.5}, {"date": "Aug 03", "retention": 34.2}, {"date": "Aug 10", "retention": 35.9}, {"date": "Aug 17", "retention": 30.8}], "4": [{"date": "May 25", "retention": 38.7}, {"date": "Jun 01", "retention": 41.0}, {"date": "Jun 08", "retention": 34.8}, {"date": "Jun 15", "retention": 40.3}, {"date": "Jun 22", "retention": 35.8}, {"date": "Jun 29", "retention": 35.0}, {"date": "Jul 06", "retention": 39.5}, {"date": "Jul 13", "retention": 30.4}, {"date": "Jul 20", "retention": 34.6}, {"date": "Jul 27", "retention": 34.5}, {"date": "Aug 03", "retention": 29.5}, {"date": "Aug 10", "retention": 23.5}]};
+
+        // X축 레이블은 Week 1 기준 (가장 많은 데이터)
+        const allLabels = weekTrends[1].map(d => d.date);
+
+        // 각 Week 데이터를 레이블에 맞춰 정렬 (없는 데이터는 null)
+        function alignData(weekData, labels) {
+            const dataMap = new Map(weekData.map(d => [d.date, d.retention]));
+            return labels.map(label => dataMap.get(label) ?? null);
+        }
+
+        new Chart(document.getElementById('retentionChart'), {
+            type: 'line',
+            data: {
+                labels: allLabels,
+                datasets: [
+                    {
+                        label: 'Week 1',
+                        data: alignData(weekTrends[1], allLabels),
+                        borderColor: '#00d4aa',
+                        backgroundColor: 'rgba(0, 212, 170, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: false
+                    },
+                    {
+                        label: 'Week 2',
+                        data: alignData(weekTrends[2], allLabels),
+                        borderColor: '#ffd700',
+                        backgroundColor: 'rgba(255, 215, 0, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: false
+                    },
+                    {
+                        label: 'Week 3',
+                        data: alignData(weekTrends[3], allLabels),
+                        borderColor: '#ff6b6b',
+                        backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: false
+                    },
+                    {
+                        label: 'Week 4',
+                        data: alignData(weekTrends[4], allLabels),
+                        borderColor: '#4ecdc4',
+                        backgroundColor: 'rgba(78, 205, 196, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.3,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: false
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                spanGaps: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            color: '#a0a0a0',
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 20
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#ffffff',
+                        bodyColor: '#a0a0a0',
+                        borderColor: '#333333',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                if (context.parsed.y === null) return null;
+                                return context.dataset.label + ': ' + context.parsed.y + '%';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { maxRotation: 45, font: { size: 10 }, color: '#a0a0a0' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: '#1a1a1a' },
+                        ticks: {
+                            color: '#a0a0a0',
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 후원: 주간 결제 건수 (막대 = 전체 결제, 선 = 정기 시작)
+        new Chart(document.getElementById('sponsorshipWeeklyChart'), {
+            type: 'bar',
+            data: {
+                labels: ["Mar 30", "Apr 06", "Apr 13", "Apr 20", "Apr 27", "May 04", "May 11", "May 18", "May 25", "Jun 01", "Jun 08", "Jun 15", "Jun 22", "Jun 29", "Jul 06", "Jul 13", "Jul 20", "Jul 27", "Aug 03", "Aug 10", "Aug 17", "Aug 24", "Aug 31", "Sep 07"],
+                datasets: [{
+                    label: '결제 건수 (일시+정기)',
+                    data: [36, 55, 21, 19, 15, 13, 9, 9, 5, 3, 14, 13, 8, 13, 18, 15, 7, 10, 6, 21, 8, 16, 13, 22],
+                    backgroundColor: 'rgba(0, 212, 170, 0.35)',
+                    borderColor: '#00d4aa',
+                    borderWidth: 1,
+                    borderRadius: 3,
+                    order: 2
+                }, {
+                    label: '정기후원 시작',
+                    data: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 4, 4, 7, 2, 8],
+                    type: 'line',
+                    borderColor: '#ffffff',
+                    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                    tension: 0.4,
+                    borderWidth: 2,
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#0a0a0a',
+                    pointBorderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 6,
+                    order: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: { color: '#a0a0a0', usePointStyle: true, pointStyle: 'circle', padding: 20 }
+                    },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#ffffff',
+                        bodyColor: '#a0a0a0',
+                        borderColor: '#333333',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: '#1a1a1a' },
+                        ticks: { maxRotation: 45, font: { size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#1a1a1a' },
+                        ticks: { font: { size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // 후원: 월별 매출 (RevenueCat, KRW)
+        new Chart(document.getElementById('sponsorshipRevenueChart'), {
+            type: 'bar',
+            data: {
+                labels: ["4\uc6d4", "5\uc6d4", "6\uc6d4", "7\uc6d4", "8\uc6d4", "9\uc6d4"],
+                datasets: [{
+                    label: '월 매출 (KRW)',
+                    data: [2349349, 544076, 668686, 647396, 696805, 443045],
+                    backgroundColor: 'rgba(0, 212, 170, 0.35)',
+                    borderColor: '#00d4aa',
+                    borderWidth: 1,
+                    borderRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#1a1a1a',
+                        titleColor: '#ffffff',
+                        bodyColor: '#a0a0a0',
+                        borderColor: '#333333',
+                        borderWidth: 1,
+                        cornerRadius: 8,
+                        padding: 12,
+                        callbacks: {
+                            label: function(ctx) {
+                                return '₩' + Math.round(ctx.parsed.y).toLocaleString();
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: '#1a1a1a' },
+                        ticks: { font: { size: 11 } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#1a1a1a' },
+                        ticks: {
+                            font: { size: 11 },
+                            callback: function(value) {
+                                return (value / 10000).toLocaleString() + '만';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
