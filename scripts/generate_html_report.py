@@ -314,9 +314,9 @@ def generate_html(data, insights=None, title=None):
                 if row[3] and row[4] and isinstance(row[3], (int, float)) and isinstance(row[4], (int, float)):
                     valid_week1_cohorts.append(row)
 
-        # 두 번째 코호트 사용 (첫 번째는 아직 수집 중)
-        if len(valid_week1_cohorts) >= 2:
-            row = valid_week1_cohorts[1]
+        # 세 번째 코호트 사용 (N-Day 7일 창이라 최근 두 코호트의 Week 1은 아직 열려 있음)
+        if len(valid_week1_cohorts) >= 3:
+            row = valid_week1_cohorts[2]
             latest_cohort_retention_val = round(row[4] / row[3] * 100)
             latest_cohort_retention = f"{latest_cohort_retention_val}%"
             latest_cohort_diff = latest_cohort_retention_val - round(week1_retention_val)
@@ -347,11 +347,11 @@ def generate_html(data, insights=None, title=None):
                     week_trends[week_num].append({"date": date, "retention": retention_pct})
 
     # 각 Week 추이를 오래된 순서로 정렬 (차트 X축)
-    # 가장 최신 데이터 포인트는 아직 수집 중이므로 제외
+    # 최신 두 데이터 포인트는 7일 창이 아직 열려 있으므로 제외
     for week_num in week_trends:
         week_trends[week_num] = list(reversed(week_trends[week_num]))
         if len(week_trends[week_num]) > 0:
-            week_trends[week_num] = week_trends[week_num][:-1]  # 마지막(최신) 제외
+            week_trends[week_num] = week_trends[week_num][:-2]  # 최신 두 개 제외
 
     # WAU 테이블 행
     wau_table_rows = ""
