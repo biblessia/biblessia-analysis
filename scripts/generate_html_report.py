@@ -137,6 +137,10 @@ def extract_all_data(excel_path):
     if "WAU by Region" in wb.sheetnames:
         data["wau_by_region"] = extract_wau_by_region(wb["WAU by Region"])
 
+    if "PC Weekly" in wb.sheetnames:
+        data["pc_weekly"] = [list(r) for r in wb["PC Weekly"].iter_rows(min_row=4, values_only=True) if r[0]]
+        data["pc_daily"] = extract_timeseries(wb["PC Daily"], exclude_last=False)
+
     if "NAU" in wb.sheetnames:
         data["nau"] = extract_timeseries(wb["NAU"], exclude_last=False)
 
@@ -434,6 +438,78 @@ def generate_html(data, insights=None, title=None):
     if sp_revenue:
         for m, v in zip(sp_revenue["months"], sp_revenue["values"]):
             rev_table_rows += f"<tr><td>{m}</td><td>₩{round(v):,}</td></tr>\n"
+
+    # 앱 · PC 섹션 (PC 시트가 있을 때만)
+    pc_section = pc_script = ""
+    app_label = ""
+    if data.get("pc_weekly"):
+        app_label = " (앱)"
+        _, pc_active, pc_both, pc_home, pc_rec, pc_new = data["pc_weekly"][-1]
+        pc_rows = ""
+        wau_by_date = dict(zip(data["wau"]["dates"], data["wau"]["values"]))
+        nau_by_date = dict(zip(data["nau"]["dates"], data["nau"]["values"]))
+        for d, a, b, _h, _r, n in data["pc_weekly"]:
+            pc_rows += f"<tr><td>{d}</td><td>{wau_by_date.get(d, 0):,}</td><td>{a:,}</td><td>{b:,}</td><td>{wau_by_date.get(d, 0) + a - b:,}</td><td>{nau_by_date.get(d, 0):,}</td><td>{n:,}</td></tr>\n"
+        pc_section = f'''
+        <!-- 앱 · PC 섹션 -->
+        <div class="section">
+            <h2>앱과 PC</h2>
+            <div class="region-stats">
+                <div class="region-stat-card">
+                    <div class="region-label">앱 WAU</div>
+                    <div class="region-value">{latest_wau:,}<span class="region-unit">명</span></div>
+                    <div class="region-change">신규 {latest_nau:,}명</div>
+                </div>
+                <div class="region-stat-card">
+                    <div class="region-label">PC WAU</div>
+                    <div class="region-value">{pc_active:,}<span class="region-unit">명</span></div>
+                    <div class="region-change">그중 앱도 쓴 사람 {pc_both:,}명</div>
+                </div>
+                <div class="region-stat-card">
+                    <div class="region-label">PC에서 기록한 사람</div>
+                    <div class="region-value">{pc_rec:,}<span class="region-unit">명</span></div>
+                    <div class="region-change">홈까지 온 사람 {pc_home:,}명</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="pcDailyChart"></canvas>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin: 12px 4px 0;">※ 막대는 PC 일별 접속자(로그인 화면만 본 사람 포함). 이 보고서의 WAU · 지역별 · NAU · 리텐션은 모두 앱 기준입니다.</p>
+            <div class="insight-box">
+                <h3>앱과 PC 분석</h3>
+                <div id="pc-insight"><!-- PC_INSIGHT --></div>
+            </div>
+            <button class="collapsible" onclick="toggleCollapsible(this)">원본 데이터 보기</button>
+            <div class="collapsible-content">
+                <div class="data-table">
+                    <table>
+                        <thead><tr><th>주 시작일</th><th>앱 WAU</th><th>PC WAU</th><th>둘 다</th><th>합계(겹침 제외)</th><th>앱 신규</th><th>PC 신규</th></tr></thead>
+                        <tbody>{pc_rows}</tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+'''
+        pc_labels = json.dumps([datetime.strptime(d, "%Y-%m-%d").strftime("%b %d") for d in data["pc_daily"]["dates"]])
+        pc_script = f'''
+        // PC 일별 접속자
+        new Chart(document.getElementById('pcDailyChart'), {{
+            type: 'bar',
+            data: {{
+                labels: {pc_labels},
+                datasets: [{{ label: 'PC 접속자', data: {json.dumps(data["pc_daily"]["values"])}, backgroundColor: '#00d4aa', borderRadius: 4, maxBarThickness: 40 }}]
+            }},
+            options: {{
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {{ legend: {{ display: false }} }},
+                scales: {{
+                    x: {{ grid: {{ display: false }} }},
+                    y: {{ beginAtZero: true, grid: {{ color: '#1a1a1a' }} }}
+                }}
+            }}
+        }});
+'''
 
     # 날짜 포맷팅
     # 날짜를 한국어 형식으로 변환 (2026-01-13 -> 2026년 1월 13일 작성)
@@ -971,12 +1047,12 @@ def generate_html(data, insights=None, title=None):
             <div class="summary-grid">
                 <div class="metric-card">
                     <div class="value">{latest_wau:,}명</div>
-                    <div class="label">최신 WAU</div>
+                    <div class="label">최신 WAU{app_label}</div>
                     <div class="change {"positive" if wau_change >= 0 else "negative"}">전주 대비 {wau_change:+.1f}%</div>
                 </div>
                 <div class="metric-card">
                     <div class="value">{latest_nau:,}명</div>
-                    <div class="label">최신 NAU</div>
+                    <div class="label">최신 NAU{app_label}</div>
                     <div class="change {"positive" if nau_change >= 0 else "negative"}">전주 대비 {nau_change:+.1f}%</div>
                 </div>
                 <div class="metric-card">
@@ -1017,6 +1093,7 @@ def generate_html(data, insights=None, title=None):
             </div>
         </div>
 
+{pc_section}
         <!-- WAU 지역별 분석 섹션 (글로벌 오픈 후) -->
         <div class="section">
             <h2>WAU 지역별 분석 (한국 vs 한국 외)</h2>
@@ -1228,6 +1305,7 @@ def generate_html(data, insights=None, title=None):
             }}
         }});
 
+{pc_script}
         // WAU 지역별 차트 (한국 vs 한국 외) - 듀얼 Y축 (한국 외는 우측 축)
         new Chart(document.getElementById('wauRegionChart'), {{
             type: 'line',
